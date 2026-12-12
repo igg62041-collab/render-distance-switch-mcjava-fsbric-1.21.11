@@ -1,0 +1,37 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+
+      - name: unzip project if needed
+        run: |
+          if [ ! -f build.gradle ]; then
+            for z in *.zip; do unzip -o "$z"; done
+          fi
+
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: build
+        run: ./gradlew build
+
+      - name: upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: rdswitch-mod
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
